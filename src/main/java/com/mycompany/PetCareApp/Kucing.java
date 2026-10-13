@@ -1,6 +1,6 @@
 package com.mycompany.PetCareApp;
 
-public class Kucing extends Hewan {
+public class Kucing extends Hewan implements BisaDirawat {
 
     private String jenisBulu;
 
@@ -31,5 +31,10 @@ public class Kucing extends Hewan {
             getUmur(),
             jenisBulu
         );
+    }
+    
+    @Override
+    public void rawat(){
+        System.out.println(getNama()+" sedang dirawat dengan disisir dan diberi treats! ^^");
     }
 }

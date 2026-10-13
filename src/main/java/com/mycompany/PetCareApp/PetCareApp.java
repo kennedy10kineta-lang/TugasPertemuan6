@@ -90,8 +90,9 @@ public class PetCareApp {
             System.out.println("2. Tampilkan Semua Hewan");
             System.out.println("3. Cari Hewan");
             System.out.println("4. Lihat Total Hewan");
-            System.out.println("5. Keluar");
-            System.out.println("================================");
+            System.out.println("5. Rawat Hewan");
+            System.out.println("6. Keluar");
+            System.out.println("===============================");
 
             System.out.print("Pilih menu (1-5): ");
 
@@ -261,11 +262,30 @@ public class PetCareApp {
 
                     break;
 
+
+                case 5:
+                    if(jumlahHewan == 0){
+                        System.out.println("Belum ada data hewan untuk dirawat.");
+                    } else {
+                        System.out.println("\n---- RAWAT HEWAN ----");
+                        
+                        for(int i=0; i < jumlahHewan; i++){
+                            System.out.println((i+1) + ". " + daftarHewan[i].getNama());
+                            
+                            //MEMANGGIL METHOD DARI INTERFACE
+                            if(daftarHewan[i] instanceof BisaDirawat){
+                                ((BisaDirawat) daftarHewan[i]).rawat();
+                            }
+                        }
+                    }
+                    
+                    break;
+                      
                 // =================================================
                 // MENU 5 - KELUAR
                 // =================================================
-
-                case 5:
+                    
+                case 6:
 
                     System.out.println(
                             "\nTerima kasih telah menggunakan "

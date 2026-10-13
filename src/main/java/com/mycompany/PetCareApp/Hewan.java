@@ -1,6 +1,6 @@
 package com.mycompany.PetCareApp;
 
-public class Hewan {
+public abstract class Hewan {
 
     // ENCAPSULATION
     private int idHewan;
@@ -45,11 +45,6 @@ public class Hewan {
         }
     }
 
-    // METHOD YANG NANTI DI-OVERRIDE
-    public void tampilkanInfo() {
-        System.out.printf(
-            "ID: %d | Nama: %-10s | Umur: %d tahun%n",
-            idHewan, nama, umur
-        );
-    }
+    // ABSTRACT METHOD
+    public abstract void tampilkanInfo();
 }
