@@ -1,44 +1,34 @@
 
 package com.mycompany.PetCareApp;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Scanner;
 
 public class PetCareApp {
 
-    // COLLECTION FRAMEWORK
-    static ArrayList<Hewan> daftarHewan = new ArrayList<>();
-    static HashMap<Integer, Hewan> dataHewan = new HashMap<>();
+    // Mencari hewan berdasarkan ID
+    public static Hewan cariHewan(KlinikHewan klinik, int id) {
 
-    // METHOD THROWS
-    public static void tambahHewan(Hewan hewan)
-            throws IllegalArgumentException {
+        for (int i = 0; i < klinik.getJumlahHewan(); i++) {
 
-        // THROW: menolak ID yang sudah digunakan
-        if (dataHewan.containsKey(hewan.getIdHewan())) {
-            throw new IllegalArgumentException(
-                    "ID hewan sudah digunakan!");
+            Hewan hewan = klinik.getHewan(i);
+
+            if (hewan.getIdHewan() == id) {
+                return hewan;
+            }
         }
 
-        // THROW: menolak umur negatif
-        if (hewan.getUmur() < 0) {
-            throw new IllegalArgumentException(
-                    "Umur hewan tidak boleh negatif!");
-        }
-
-        daftarHewan.add(hewan);
-        dataHewan.put(hewan.getIdHewan(), hewan);
-
-        System.out.println("Data hewan berhasil ditambahkan!");
+        return null;
     }
 
-    // METHOD OVERLOADING: pencarian berdasarkan nama
-    public static void cariHewan(String nama) {
+    // Mencari hewan berdasarkan nama
+    public static void cariHewan(KlinikHewan klinik, String nama) {
+
         boolean ditemukan = false;
 
-        for (Hewan hewan : daftarHewan) {
+        for (int i = 0; i < klinik.getJumlahHewan(); i++) {
+
+            Hewan hewan = klinik.getHewan(i);
+
             if (hewan.getNama().equalsIgnoreCase(nama)) {
                 hewan.tampilkanInfo();
                 ditemukan = true;
@@ -50,18 +40,7 @@ public class PetCareApp {
         }
     }
 
-    // METHOD OVERLOADING: pencarian berdasarkan ID
-    public static void cariHewan(int id) {
-        Hewan hewan = dataHewan.get(id);
-
-        if (hewan != null) {
-            hewan.tampilkanInfo();
-        } else {
-            System.out.println("Hewan dengan ID tersebut tidak ditemukan.");
-        }
-    }
-
-    // INPUT INTEGER
+    // Input integer
     public static int bacaInteger(Scanner scanner, String pesan)
             throws NumberFormatException {
 
@@ -69,170 +48,319 @@ public class PetCareApp {
         return Integer.parseInt(scanner.nextLine());
     }
 
-    // MAIN PROGRAM
     public static void main(String[] args) {
 
         Scanner scanner = new Scanner(System.in);
 
+        // OBJECT MANAGER
+        KlinikHewan klinik = new KlinikHewan("Pet Care Clinic");
+
+        // ASSOCIATION SERVICE
+        TransaksiPerawatan transaksi = new TransaksiPerawatan();
+
+        // AGGREGATION: membuat objek hewan dari luar KlinikHewan
+        klinik.tambahHewan(
+                new Anjing(101, "Bruno", 3, "Golden Retriever")
+        );
+
+        klinik.tambahHewan(
+                new Kucing(102, "Mochi", 2, "Bulu Panjang")
+        );
+
+        klinik.tambahHewan(
+                new Anjing(103, "Max", 4, "Beagle")
+        );
+
+        // AGGREGATION: membuat objek pemilik dari luar KlinikHewan
+        klinik.tambahPemilik(
+                new Pemilik(201, "Aulia", "081234567890")
+        );
+
+        klinik.tambahPemilik(
+                new Pemilik(202, "Rani", "082345678901")
+        );
+
+        boolean berjalan = true;
+
         try {
-            boolean berjalan = true;
 
             System.out.println("========================================");
             System.out.println("       PET CARE MANAGEMENT SYSTEM       ");
             System.out.println("========================================");
 
+            // COMPOSITION: menampilkan fasilitas klinik
+            klinik.bukaKlinik();
+
             while (berjalan) {
+
                 try {
+
                     System.out.println("\n========== MENU UTAMA ==========");
                     System.out.println("1. Tambah Data Hewan");
                     System.out.println("2. Tampilkan Semua Hewan");
                     System.out.println("3. Cari Hewan");
                     System.out.println("4. Lihat Total Hewan");
                     System.out.println("5. Rawat Hewan");
-                    System.out.println("6. Keluar");
+                    System.out.println("6. Tampilkan Data Pemilik");
+                    System.out.println("7. Transaksi Perawatan");
+                    System.out.println("8. Keluar");
 
-                    int pilihan = bacaInteger(scanner, "Pilih menu (1-6): ");
+                    int pilihan = bacaInteger(
+                            scanner, "Pilih menu (1-8): "
+                    );
 
                     switch (pilihan) {
 
                         case 1:
+
                             System.out.println("\n1. Anjing");
                             System.out.println("2. Kucing");
 
                             int jenis = bacaInteger(
-                                    scanner, "Pilih jenis hewan: ");
+                                    scanner, "Pilih jenis hewan: "
+                            );
 
                             int id = bacaInteger(
-                                    scanner, "Masukkan ID hewan: ");
+                                    scanner, "Masukkan ID hewan: "
+                            );
+
+                            if (cariHewan(klinik, id) != null) {
+                                throw new IllegalArgumentException(
+                                        "ID hewan sudah digunakan!"
+                                );
+                            }
 
                             System.out.print("Masukkan nama hewan: ");
                             String nama = scanner.nextLine();
 
                             int umur = bacaInteger(
-                                    scanner, "Masukkan umur hewan: ");
+                                    scanner, "Masukkan umur hewan: "
+                            );
 
-                            // Validasi sebelum objek dibuat
                             if (umur < 0) {
                                 throw new IllegalArgumentException(
-                                        "Umur tidak boleh negatif!");
-                            } 
-                           Hewan hewanBaru;
+                                        "Umur tidak boleh negatif!"
+                                );
+                            }
+
+                            Hewan hewanBaru;
 
                             if (jenis == 1) {
+
                                 System.out.print("Masukkan ras anjing: ");
                                 String ras = scanner.nextLine();
 
                                 hewanBaru = new Anjing(
-                                        id, nama, umur, ras);
+                                        id, nama, umur, ras
+                                );
 
                             } else if (jenis == 2) {
+
                                 System.out.print(
-                                        "Masukkan jenis bulu kucing: ");
+                                        "Masukkan jenis bulu kucing: "
+                                );
+
                                 String jenisBulu = scanner.nextLine();
 
                                 hewanBaru = new Kucing(
-                                        id, nama, umur, jenisBulu);
+                                        id, nama, umur, jenisBulu
+                                );
 
                             } else {
+
                                 throw new IllegalArgumentException(
-                                        "Jenis hewan tidak valid!");
+                                        "Jenis hewan tidak valid!"
+                                );
                             }
 
-                            tambahHewan(hewanBaru);
+                            klinik.tambahHewan(hewanBaru);
+
+                            System.out.println(
+                                    "Data hewan berhasil ditambahkan!"
+                            );
+
                             break;
 
                         case 2:
+
                             System.out.println("\n------ DAFTAR HEWAN ------");
+                            klinik.lihatSemuaHewan();
 
-                            if (daftarHewan.isEmpty()) {
-                                System.out.println(
-                                        "Belum ada data hewan.");
-                            } else {
-                                for (Hewan hewan : daftarHewan) {
-                                    hewan.tampilkanInfo();
-                                }
-
-                                System.out.println(
-                                        "Total data: "
-                                        + daftarHewan.size());
-                            }
                             break;
 
                         case 3:
+
                             System.out.println("\n1. Cari berdasarkan nama");
                             System.out.println("2. Cari berdasarkan ID");
 
                             int metode = bacaInteger(
-                                    scanner, "Pilih metode pencarian: ");
+                                    scanner, "Pilih metode pencarian: "
+                            );
 
                             if (metode == 1) {
+
                                 System.out.print("Masukkan nama: ");
                                 String kataKunci = scanner.nextLine();
 
-                                cariHewan(kataKunci);
+                                cariHewan(klinik, kataKunci);
 
                             } else if (metode == 2) {
-                                int idCari = bacaInteger(
-                                        scanner, "Masukkan ID: ");
 
-                                cariHewan(idCari);
+                                int idCari = bacaInteger(
+                                        scanner, "Masukkan ID: "
+                                );
+
+                                Hewan hasil = cariHewan(klinik, idCari);
+
+                                if (hasil != null) {
+                                    hasil.tampilkanInfo();
+                                } else {
+                                    System.out.println(
+                                            "Hewan tidak ditemukan."
+                                    );
+                                }
 
                             } else {
+
                                 throw new IllegalArgumentException(
-                                        "Pilihan pencarian tidak valid!");
+                                        "Pilihan pencarian tidak valid!"
+                                );
                             }
+
                             break;
 
                         case 4:
+
                             System.out.println(
                                     "Total objek hewan dibuat: "
-                                    + Hewan.totalHewan);
+                                    + Hewan.totalHewan
+                            );
+
                             System.out.println(
-                                    "Total data terdaftar: "
-                                    + daftarHewan.size());
+                                    "Total hewan terdaftar: "
+                                    + klinik.getJumlahHewan()
+                            );
+
+                            System.out.println(
+                                    "Total pemilik terdaftar: "
+                                    + klinik.getJumlahPemilik()
+                            );
+
                             break;
 
                         case 5:
-                            if (daftarHewan.isEmpty()) {
+
+                            if (klinik.getJumlahHewan() == 0) {
+
                                 System.out.println(
-                                        "Belum ada hewan untuk dirawat.");
+                                        "Belum ada hewan untuk dirawat."
+                                );
+
                             } else {
+
                                 System.out.println("\n---- RAWAT HEWAN ----");
 
-                                for (Hewan hewan : daftarHewan) {
+                                for (int i = 0;
+                                     i < klinik.getJumlahHewan(); i++) {
+
+                                    Hewan hewan = klinik.getHewan(i);
+
                                     if (hewan instanceof BisaDirawat) {
                                         ((BisaDirawat) hewan).rawat();
                                     }
                                 }
                             }
+
                             break;
 
                         case 6:
+
+                            System.out.println("\n------ DATA PEMILIK ------");
+                            klinik.lihatSemuaPemilik();
+
+                            break;
+
+                        case 7:
+
+                            System.out.println("\n---- TRANSAKSI PERAWATAN ----");
+
+                            klinik.lihatSemuaPemilik();
+
+                            int idPemilik = bacaInteger(
+                                    scanner, "Masukkan ID pemilik: "
+                            );
+
+                            Pemilik pemilik = klinik.cariPemilik(idPemilik);
+
+                            if (pemilik == null) {
+                                throw new IllegalArgumentException(
+                                        "Pemilik tidak ditemukan!"
+                                );
+                            }
+
+                            klinik.lihatSemuaHewan();
+
+                            int idHewan = bacaInteger(
+                                    scanner, "Masukkan ID hewan: "
+                            );
+
+                            Hewan hewanTransaksi = cariHewan(
+                                    klinik, idHewan
+                            );
+
+                            if (hewanTransaksi == null) {
+                                throw new IllegalArgumentException(
+                                        "Hewan tidak ditemukan!"
+                                );
+                            }
+
+                            // ASSOCIATION
+                            transaksi.prosesPerawatan(
+                                    pemilik, hewanTransaksi
+                            );
+
+                            break;
+
+                        case 8:
+
                             berjalan = false;
+
                             System.out.println(
                                     "Terima kasih telah menggunakan "
-                                    + "Pet Care Management System!");
+                                    + "Pet Care Management System!"
+                            );
+
                             break;
 
                         default:
+
                             throw new IllegalArgumentException(
-                                    "Pilihan menu harus 1 sampai 6!");
+                                    "Pilihan menu harus 1 sampai 8!"
+                            );
                     }
 
                 } catch (NumberFormatException e) {
+
                     System.out.println(
-                            "Input harus berupa angka yang valid!");
+                            "Input harus berupa angka yang valid!"
+                    );
 
                 } catch (IllegalArgumentException e) {
-                    System.out.println("Kesalahan: " + e.getMessage());
+
+                    System.out.println(
+                            "Kesalahan: " + e.getMessage()
+                    );
 
                 } finally {
+
                     System.out.println(
-                            "[INFO] Proses pilihan menu selesai.");
+                            "[INFO] Proses pilihan menu selesai."
+                    );
                 }
             }
 
         } finally {
+
             scanner.close();
             System.out.println("Program ditutup.");
         }
