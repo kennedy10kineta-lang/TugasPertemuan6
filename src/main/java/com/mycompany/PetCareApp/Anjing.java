@@ -1,6 +1,9 @@
+
 package com.mycompany.PetCareApp;
 
 public class Anjing extends Hewan implements BisaDirawat {
+
+    private static final long serialVersionUID = 1L;
 
     private String ras;
 
@@ -32,9 +35,11 @@ public class Anjing extends Hewan implements BisaDirawat {
             ras
         );
     }
-    
+
     @Override
-    public void rawat(){
-        System.out.println(getNama()+" sedang dirawat dengan dimandikan dan diberi treats! ^^");
+    public void rawat() {
+        System.out.println(
+            getNama() + " sedang dirawat dengan dimandikan dan diberi treats! ^^"
+        );
     }
 }

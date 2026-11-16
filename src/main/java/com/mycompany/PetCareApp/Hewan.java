@@ -1,6 +1,11 @@
+
 package com.mycompany.PetCareApp;
 
-public abstract class Hewan {
+import java.io.Serializable;
+
+public abstract class Hewan implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     // ENCAPSULATION
     private int idHewan;

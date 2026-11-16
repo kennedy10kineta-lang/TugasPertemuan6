@@ -1,7 +1,11 @@
 
 package com.mycompany.PetCareApp;
 
-public class Pemilik {
+import java.io.Serializable;
+
+public class Pemilik implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private int idPemilik;
     private String nama;

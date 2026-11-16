@@ -41,8 +41,9 @@ public class PetCareApp {
     }
 
     // Input integer
-    public static int bacaInteger(Scanner scanner, String pesan)
-            throws NumberFormatException {
+    public static int bacaInteger(
+            Scanner scanner, String pesan
+    ) throws NumberFormatException {
 
         System.out.print(pesan);
         return Integer.parseInt(scanner.nextLine());
@@ -58,27 +59,40 @@ public class PetCareApp {
         // ASSOCIATION SERVICE
         TransaksiPerawatan transaksi = new TransaksiPerawatan();
 
-        // AGGREGATION: membuat objek hewan dari luar KlinikHewan
-        klinik.tambahHewan(
-                new Anjing(101, "Bruno", 3, "Golden Retriever")
-        );
+        // ==================================
+        // DESERIALIZATION SAAT PROGRAM MULAI
+        // ==================================
 
-        klinik.tambahHewan(
-                new Kucing(102, "Mochi", 2, "Bulu Panjang")
-        );
+        boolean berhasilDimuat = klinik.muatDataDariFile();
 
-        klinik.tambahHewan(
-                new Anjing(103, "Max", 4, "Beagle")
-        );
+        if (!berhasilDimuat) {
 
-        // AGGREGATION: membuat objek pemilik dari luar KlinikHewan
-        klinik.tambahPemilik(
-                new Pemilik(201, "Aulia", "081234567890")
-        );
+            System.out.println(
+                    "\n[INFO] Menggunakan data awal klinik."
+            );
 
-        klinik.tambahPemilik(
-                new Pemilik(202, "Rani", "082345678901")
-        );
+            // AGGREGATION: DATA HEWAN AWAL
+            klinik.tambahHewan(
+                    new Anjing(101, "Bruno", 3, "Golden Retriever")
+            );
+
+            klinik.tambahHewan(
+                    new Kucing(102, "Mochi", 2, "Bulu Panjang")
+            );
+
+            klinik.tambahHewan(
+                    new Anjing(103, "Max", 4, "Beagle")
+            );
+
+            // AGGREGATION: DATA PEMILIK AWAL
+            klinik.tambahPemilik(
+                    new Pemilik(201, "Aulia", "081234567890")
+            );
+
+            klinik.tambahPemilik(
+                    new Pemilik(202, "Rani", "082345678901")
+            );
+        }
 
         boolean berjalan = true;
 
@@ -88,7 +102,7 @@ public class PetCareApp {
             System.out.println("       PET CARE MANAGEMENT SYSTEM       ");
             System.out.println("========================================");
 
-            // COMPOSITION: menampilkan fasilitas klinik
+            // COMPOSITION
             klinik.bukaKlinik();
 
             while (berjalan) {
@@ -103,10 +117,13 @@ public class PetCareApp {
                     System.out.println("5. Rawat Hewan");
                     System.out.println("6. Tampilkan Data Pemilik");
                     System.out.println("7. Transaksi Perawatan");
-                    System.out.println("8. Keluar");
+                    System.out.println("8. Simpan Data");
+                    System.out.println("9. Muat Data");
+                    System.out.println("10. Lihat Log Aktivitas");
+                    System.out.println("11. Keluar");
 
                     int pilihan = bacaInteger(
-                            scanner, "Pilih menu (1-8): "
+                            scanner, "Pilih menu (1-11): "
                     );
 
                     switch (pilihan) {
@@ -183,7 +200,6 @@ public class PetCareApp {
 
                         case 2:
 
-                            System.out.println("\n------ DAFTAR HEWAN ------");
                             klinik.lihatSemuaHewan();
 
                             break;
@@ -210,7 +226,9 @@ public class PetCareApp {
                                         scanner, "Masukkan ID: "
                                 );
 
-                                Hewan hasil = cariHewan(klinik, idCari);
+                                Hewan hasil = cariHewan(
+                                        klinik, idCari
+                                );
 
                                 if (hasil != null) {
                                     hasil.tampilkanInfo();
@@ -275,14 +293,15 @@ public class PetCareApp {
 
                         case 6:
 
-                            System.out.println("\n------ DATA PEMILIK ------");
                             klinik.lihatSemuaPemilik();
 
                             break;
 
                         case 7:
 
-                            System.out.println("\n---- TRANSAKSI PERAWATAN ----");
+                            System.out.println(
+                                    "\n---- TRANSAKSI PERAWATAN ----"
+                            );
 
                             klinik.lihatSemuaPemilik();
 
@@ -290,7 +309,8 @@ public class PetCareApp {
                                     scanner, "Masukkan ID pemilik: "
                             );
 
-                            Pemilik pemilik = klinik.cariPemilik(idPemilik);
+                            Pemilik pemilik =
+                                    klinik.cariPemilik(idPemilik);
 
                             if (pemilik == null) {
                                 throw new IllegalArgumentException(
@@ -314,7 +334,7 @@ public class PetCareApp {
                                 );
                             }
 
-                            // ASSOCIATION
+                            // ASSOCIATION + FILE I/O
                             transaksi.prosesPerawatan(
                                     pemilik, hewanTransaksi
                             );
@@ -322,6 +342,30 @@ public class PetCareApp {
                             break;
 
                         case 8:
+
+                            // SERIALIZATION
+                            klinik.simpanDataKeFile();
+
+                            break;
+
+                        case 9:
+
+                            // DESERIALIZATION
+                            klinik.muatDataDariFile();
+
+                            break;
+
+                        case 10:
+
+                            // MEMBACA FILE LOG
+                            klinik.bacaLogTransaksi();
+
+                            break;
+
+                        case 11:
+
+                            // SIMPAN OTOMATIS SEBELUM KELUAR
+                            klinik.simpanDataKeFile();
 
                             berjalan = false;
 
@@ -335,7 +379,7 @@ public class PetCareApp {
                         default:
 
                             throw new IllegalArgumentException(
-                                    "Pilihan menu harus 1 sampai 8!"
+                                    "Pilihan menu harus 1 sampai 11!"
                             );
                     }
 
