@@ -4,30 +4,79 @@ package com.mycompany.PetCareApp;
 import java.io.FileWriter;
 import java.io.IOException;
 
+// =========================================================
+// CLASS TRANSAKSI PERAWATAN
+// Materi: Class, Object, Method, Polymorphism,
+// File Handling, dan Exception Handling
+// =========================================================
 public class TransaksiPerawatan {
 
+    // =====================================================
+    // METHOD TRANSAKSI UNTUK JAVA CONSOLE
+    // Mempertahankan fungsi program sebelumnya
+    // =====================================================
     public void prosesPerawatan(Pemilik pemilik, Hewan hewan) {
 
-        System.out.println("\n===== TRANSAKSI PERAWATAN =====");
+        String hasil = prosesPerawatanJavaFX(pemilik, hewan);
 
-        System.out.println("Pemilik hewan:");
-        pemilik.tampilkanInfo();
+        System.out.println(hasil);
+    }
 
-        System.out.println("\nHewan yang dirawat:");
-        hewan.tampilkanInfo();
+    // =====================================================
+    // METHOD TRANSAKSI UNTUK JAVAFX
+    // Materi: Method dan Parameter
+    // Mengembalikan String agar dapat ditampilkan
+    // melalui TextArea, Label, atau Alert JavaFX
+    // =====================================================
+    public String prosesPerawatanJavaFX(
+            Pemilik pemilik, Hewan hewan) {
 
-        System.out.println("\nStatus Transaksi:");
+        // Validasi data
+        if (pemilik == null || hewan == null) {
 
-        System.out.println(
+            return "Gagal melakukan transaksi!\n"
+                    + "Pilih pemilik dan hewan terlebih dahulu.";
+        }
+
+        // STRING BUILDER
+        // Menyusun informasi transaksi
+        StringBuilder hasil = new StringBuilder();
+
+        hasil.append("===== TRANSAKSI PERAWATAN =====\n\n");
+
+        hasil.append("Pemilik hewan:\n");
+        hasil.append("Nama: ").append(pemilik.getNama()).append("\n");
+        hasil.append("Nomor Telepon: ")
+                .append(pemilik.getNomorTelepon()).append("\n");
+
+        hasil.append("\nHewan yang dirawat:\n");
+        hasil.append("Nama: ").append(hewan.getNama()).append("\n");
+        hasil.append("Umur: ").append(hewan.getUmur())
+                .append(" tahun\n");
+
+        // POLYMORPHISM
+        // Memanggil method overriding dari objek hewan
+        if (hewan instanceof Kucing) {
+
+            hasil.append("Jenis: Kucing\n");
+
+        } else if (hewan instanceof Anjing) {
+
+            hasil.append("Jenis: Anjing\n");
+        }
+
+        hasil.append("\nStatus Transaksi:\n");
+
+        hasil.append(
                 pemilik.getNama()
                 + " berhasil melakukan perawatan untuk "
-                + hewan.getNama()
+                + hewan.getNama() + "\n"
         );
 
-        System.out.println("Transaksi perawatan selesai.");
+        hasil.append("Transaksi perawatan selesai.\n");
 
-
-
+        // FILE HANDLING
+        // Mencatat transaksi ke log_transaksi.txt
         FileWriter pipaTulis = null;
 
         try {
@@ -37,6 +86,7 @@ public class TransaksiPerawatan {
             );
 
             pipaTulis.write("===== LOG TRANSAKSI =====\n");
+
             pipaTulis.write(
                     "Pemilik: " + pemilik.getNama() + "\n"
             );
@@ -49,27 +99,36 @@ public class TransaksiPerawatan {
             pipaTulis.write("Status: Berhasil\n");
             pipaTulis.write("----------------------------\n");
 
-            System.out.println(
-                    "[INFO] Riwayat transaksi berhasil dicatat."
+            hasil.append(
+                    "\n[INFO] Riwayat transaksi berhasil dicatat."
             );
 
         } catch (IOException e) {
 
-            System.out.println(
-                    "Gagal mencatat transaksi: " + e.getMessage()
+            hasil.append(
+                    "\nGagal mencatat transaksi: "
+                    + e.getMessage()
             );
 
         } finally {
 
+            // EXCEPTION HANDLING
+            // Memastikan file ditutup setelah digunakan
             try {
+
                 if (pipaTulis != null) {
                     pipaTulis.close();
                 }
+
             } catch (IOException e) {
-                System.out.println(
-                        "Gagal menutup file log: " + e.getMessage()
+
+                hasil.append(
+                        "\nGagal menutup file log: "
+                        + e.getMessage()
                 );
             }
         }
+
+        return hasil.toString();
     }
 }
