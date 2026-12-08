@@ -10,3 +10,9 @@ Hewan: Bruno
 Jenis: Perawatan
 Status: Berhasil
 ----------------------------
+===== LOG TRANSAKSI =====
+Pemilik: Aulia
+Hewan: Bruno
+Jenis: Perawatan
+Status: Berhasil
+----------------------------
